@@ -14,6 +14,7 @@ All endpoints return JSON. No API key is required. CORS is enabled for browser c
 
 | Method and path | Description |
 | --- | --- |
+| `GET /` | Interactive homepage and API quick start |
 | `GET /health` | Worker and D1 health check |
 | `GET /v1/thought` | Generate one thought |
 | `GET /v1/thought?category=technology` | Condition by category |

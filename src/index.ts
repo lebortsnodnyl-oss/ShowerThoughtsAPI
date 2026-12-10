@@ -36,6 +36,74 @@ const DIRECTIONS = [
 ];
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+const LANDING_PAGE = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101621">
+  <meta name="description" content="A free, keyless API for original AI-generated shower thoughts. Try one, or use the API in your own project.">
+  <title>ShowerThoughtsAPI — Think of the ordinary differently</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101621;--panel:#182332;--line:#2a394a;--text:#f3f6fa;--muted:#aab8c8;--mint:#8ee5c0;--blue:#8db7ff}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#253a50 0,transparent 50%),var(--bg);color:var(--text);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{width:min(760px,calc(100% - 32px));margin:0 auto;padding:72px 0 48px}.eyebrow{color:var(--mint);font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+    h1{font-size:clamp(2.4rem,8vw,4.8rem);line-height:1.02;letter-spacing:-.055em;margin:14px 0}.intro{color:var(--muted);max-width:590px;font-size:1.08rem}
+    .card{background:linear-gradient(145deg,#1b2939,#151f2d);border:1px solid var(--line);border-radius:22px;padding:24px;margin:34px 0 20px;box-shadow:0 24px 70px #050a1160}
+    .thought{min-height:95px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.45rem,4vw,2rem);line-height:1.35;letter-spacing:-.02em}.meta{color:var(--muted);font-size:.9rem;min-height:24px;margin:12px 0 18px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px}.controls select,.controls button{font:inherit;border-radius:11px;padding:11px 14px}.controls select{background:#111a26;border:1px solid var(--line);color:var(--text)}
+    button{cursor:pointer;border:0;background:var(--mint);color:#10231c;font-weight:750}.controls button{margin-left:auto}button:disabled{opacity:.6;cursor:wait}
+    .links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 34px}.links a{display:inline-block;color:var(--blue);padding:9px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none}.links a:hover{background:#ffffff0a}
+    h2{font-size:1.05rem;margin:28px 0 8px}code{font-size:.9rem;color:#d5e6ff;background:#0b111a;padding:3px 6px;border-radius:5px}pre{overflow:auto;background:#0b111a;border:1px solid var(--line);padding:15px;border-radius:12px;color:#d5e6ff}
+    footer{color:var(--muted);font-size:.9rem;margin-top:36px}footer a{color:var(--blue)}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">A little curiosity, on demand</div>
+    <h1>Think of the ordinary differently.</h1>
+    <p class="intro">ShowerThoughtsAPI creates fresh, concise observations with open-weight AI. Try one below, or connect the free, keyless JSON API to your own app.</p>
+    <section class="card" aria-labelledby="thought-heading">
+      <div id="thought" class="thought" aria-live="polite">A new perspective is one thought away.</div>
+      <div id="meta" class="meta">Choose a style, then make one.</div>
+      <div class="controls">
+        <select id="category" aria-label="Thought category"><option value="">Any category</option><option>everyday</option><option>technology</option><option>science</option><option>language</option><option>society</option><option>nature</option><option>time</option><option>existential</option><option>philosophy</option><option>absurd</option></select>
+        <select id="style" aria-label="Thought style"><option>mixed</option><option>witty</option><option>thoughtful</option><option>strange</option><option>philosophical</option></select>
+        <button id="generate" type="button">Give me a thought</button>
+      </div>
+    </section>
+    <nav class="links" aria-label="API resources">
+      <a href="/health">Health</a><a href="/v1/categories">Categories</a><a href="/v1/recent">Recent thoughts</a><a href="/v1/stats">Stats</a>
+    </nav>
+    <h2>Use it from your terminal</h2>
+    <pre><code>curl https://shower-thoughts-api.lyndonstrobel.workers.dev/v1/thought</code></pre>
+    <h2>Or from JavaScript</h2>
+    <pre><code>const { thought } = await (await fetch(
+  "https://shower-thoughts-api.lyndonstrobel.workers.dev/v1/thought"
+)).json();
+console.log(thought.text);</code></pre>
+    <footer>Free to try. No API key required. <a href="https://github.com/lebortsnodnyl-oss/ShowerThoughtsAPI">View the open-source project</a>.</footer>
+  </main>
+  <script>
+    const button=document.getElementById("generate");
+    const thought=document.getElementById("thought");
+    const meta=document.getElementById("meta");
+    button.addEventListener("click",async function(){
+      button.disabled=true;button.textContent="Thinking…";meta.textContent="Finding a fresh perspective…";
+      const params=new URLSearchParams({style:document.getElementById("style").value});
+      const category=document.getElementById("category").value;if(category)params.set("category",category);
+      try{
+        const response=await fetch("/v1/thought?"+params.toString());
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error&&data.error.message?data.error.message:"Could not generate a thought.");
+        thought.textContent=data.thought.text;
+        meta.textContent=data.thought.category+" · "+data.thought.style+" · "+new Date(data.thought.created_at).toLocaleTimeString();
+      }catch(error){meta.textContent=error.message;}
+      finally{button.disabled=false;button.textContent="Give me another thought";}
+    });
+  </script>
+</body>
+</html>`;
 const allowedTones: Record<Style, string> = {
   mixed: "Use a fresh blend of wit and insight.",
   witty: "Use dry, light wit without turning the observation into a joke setup.",
@@ -55,6 +123,12 @@ export default {
       if (request.method === "GET" && path === "/health") {
         const check = await env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
         return json({ success: true, status: "ok", database: check?.ok === 1 ? "ok" : "unavailable", ai: "configured" }, check?.ok === 1 ? 200 : 503, origin);
+      }
+      if (request.method === "GET" && path === "/") {
+        return new Response(LANDING_PAGE, {
+          status: 200,
+          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", ...corsHeaders(origin) }
+        });
       }
       if (request.method === "GET" && path === "/v1/categories") return json({ success: true, categories: CATEGORIES, styles: STYLES }, 200, origin);
 
