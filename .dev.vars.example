@@ -1,0 +1,3 @@
+# Required for local development and production deployment.
+# Generate a unique random value; never commit .dev.vars.
+RATE_LIMIT_SALT="replace-with-a-long-random-secret"

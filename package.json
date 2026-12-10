@@ -1,0 +1,22 @@
+{
+  "name": "shower-thoughts-api",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "An open, keyless API for original AI-generated shower thoughts, built on Cloudflare Workers.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "db:local": "wrangler d1 migrations apply shower-thoughts --local",
+    "db:remote": "wrangler d1 migrations apply shower-thoughts --remote",
+    "db:create": "wrangler d1 create shower-thoughts",
+    "cf:whoami": "wrangler whoami"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261208.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.172.1"
+  }
+}

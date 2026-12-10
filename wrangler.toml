@@ -1,0 +1,22 @@
+name = "shower-thoughts-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-09"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shower-thoughts"
+database_id = "0e93110f-0aef-4fb7-a3a7-b6805d4d4848"
+migrations_dir = "migrations"
+
+[vars]
+ENVIRONMENT = "production"
+RATE_LIMIT_REQUESTS = "20"
+RATE_LIMIT_WINDOW_SECONDS = "60"
+SIMILARITY_THRESHOLD = "0.88"
+SIMILARITY_HISTORY_WINDOW = "250"
+GENERATION_RETRIES = "3"
+RETENTION_DAYS = "180"
